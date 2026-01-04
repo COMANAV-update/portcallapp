@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Vessel Dossier V0.1 | Port Operations</title>
+    <style>
+        :root { 
+            --bg-gradient: radial-gradient(circle at top left, #e0f2fe, #f9fafb 45%, #eef2ff);
+            --card-bg: #ffffff; 
+            --accent: #1e40af; 
+            --success: #059669; 
+            --pdf-accent: #7c3aed;
+            --text-main: #1e293b;
+            --radius: 12px;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 25px; margin: 0; 
+            background: var(--bg-gradient); color: var(--text-main);
+        }
+
+        .container { max-width: 1150px; margin: auto; }
+
+        /* HEADER & NAV */
+        .nav-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .logo { max-width: 200px; }
+        
+        .custom-menu-bar { display: flex; gap: 15px; flex-grow: 1; justify-content: center; }
+        .menu-item { position: relative; }
+        .menu-trigger { background: transparent; border: none; font-weight: 700; color: var(--accent); cursor: pointer; padding: 8px 15px; border-radius: 6px; transition: 0.2s; text-transform: uppercase; font-size: 0.8rem; }
+        .menu-trigger:hover { background: rgba(30, 64, 175, 0.1); }
+
+        .dropdown-content { display: none; position: absolute; background: white; min-width: 180px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); border-radius: 8px; z-index: 100; top: 100%; border: 1px solid #e2e8f0; }
+        .dropdown-content a { color: var(--text-main); padding: 10px 15px; text-decoration: none; display: block; font-size: 0.85rem; font-weight: 500; }
+        .dropdown-content a:hover { background: #f8fafc; color: var(--accent); border-radius: 8px; }
+        .menu-item:hover .dropdown-content { display: block; }
+
+        .lang-group { display: flex; gap: 8px; align-items: center; }
+
+        /* CARD & GRID */
+        .card { 
+            background: var(--card-bg); border-radius: var(--radius); 
+            padding: 22px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        h2 { font-size: 0.85rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-top: 0; margin-bottom: 18px; font-weight: 800; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        input, select { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.9rem; outline: none; transition: 0.2s; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1); }
+        
+        .btn-lang { background: #64748b; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 600; }
+        #btnClear { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.75rem; }
+        
+        /* OPERATION SELECTOR */
+        .op-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 5px; }
+        .op-btn { padding: 14px; border-radius: 10px; border: 2px solid #e2e8f0; background: #f8fafc; font-weight: 800; cursor: pointer; transition: 0.3s; color: #64748b; text-transform: uppercase; }
+        .btn-active { border-color: var(--success) !important; color: var(--success) !important; background: #ecfdf5 !important; }
+
+        /* CARGO */
+        .cargo-controls { display: flex; gap: 10px; background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px dashed #cbd5e1; }
+        .cargo-item { background: #f0f9ff; padding: 10px 15px; border-radius: 8px; display: flex; justify-content: space-between; margin-bottom: 6px; border: 1px solid #bae6fd; font-size: 0.85rem; }
+        .delete-btn { background: #ef4444; color: white; border: none; border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+
+        .action-row { display: grid; grid-template-columns: 1.5fr 1.5fr 1fr; gap: 15px; margin-top: 25px; }
+        .btn-main { padding: 16px; border-radius: 12px; border: none; font-weight: 700; color: white; cursor: pointer; text-transform: uppercase; font-size: 0.85rem; transition: 0.2s; }
+        #btnGenerate { background: var(--accent); }
+        #btnPdf { background: var(--pdf-accent); }
+        #btnFolder { background: #475569; }
+
+        /* NEWS BAR */
+        .news-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, #1e3a8a 0%, #172554 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .news-item { display: flex; align-items: center; gap: 10px; }
+        .news-value { color: #fbbf24; font-family: monospace; font-size: 1.1rem; font-weight: bold; }
+
+        #logConsole { margin-top: 25px; background: #0f172a; color: #38bdf8; padding: 18px; font-family: 'Consolas', monospace; font-size: 0.8rem; border-radius: 10px; height: 120px; overflow-y: auto; border: 1px solid #1e293b; line-height: 1.5; }
+        .footer { text-align: center; margin-top: 30px; font-size: 0.85rem; color: #64748b; padding-bottom: 20px; }
+        .footer a { color: var(--accent); text-decoration: none; font-weight: bold; }
+        #extraDakhla { display: none; grid-column: span 4; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #e2e8f0; }
+
+        /* MODAL (POPUP AIDE) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(3px); }
+        .modal-content { background-color: white; margin: 10% auto; padding: 30px; border-radius: 12px; width: 450px; border: 2px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
+        .close-modal { float: right; font-size: 28px; font-weight: bold; cursor: pointer; color: #64748b; margin-top: -20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-top">
+        <img src="logo.png" alt="COMANAV" class="logo">
+        
+        <div class="custom-menu-bar">
+            <div class="menu-item">
+                <button class="menu-trigger" data-i18n="menu_file">📁 FICHIER</button>
+                <div class="dropdown-content">
+                    <a href="#" id="menuOpenFolder" data-i18n="menu_open_folder">Ouvrir Dossier Sortie</a>
+                    <a href="#" onclick="window.close()" data-i18n="menu_quit">Quitter</a>
+                </div>
+            </div>
+            <div class="menu-item">
+                <button class="menu-trigger" data-i18n="menu_tools">🛠️ OUTILS</button>
+                <div class="dropdown-content">
+                    <a href="#" id="menuClear" data-i18n="menu_clear_all">Tout Effacer</a>
+                    <a href="#" onclick="document.getElementById('logConsole').scrollIntoView();" data-i18n="menu_view_logs">Voir les Logs</a>
+                </div>
+            </div>
+            <div class="menu-item">
+                <button class="menu-trigger" onclick="showHelp()" data-i18n="menu_help">❓ AIDE</button>
+            </div>
+        </div>
+
+        <div class="lang-group">
+            <button class="btn-lang" onclick="changeLang('en')">English 🇬🇧</button>
+            <button class="btn-lang" onclick="changeLang('fr')">Français 🇫🇷</button>
+            <button id="btnClear" data-i18n="clear_all">TOUT EFFACER 🗑️</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 data-i18n="vessel_specs">1. Spécifications du Navire</h2>
+        <div class="grid">
+            <div class="input-group"><label data-i18n="vessel_name">Nom du Navire</label><input type="text" id="vesselName"></div>
+            <div class="input-group"><label data-i18n="imo">N° IMO</label><input type="text" id="imo" maxlength="7"></div>
+            <div class="input-group"><label data-i18n="flag">Pavillon</label><input type="text" id="flag"></div>
+            <div class="input-group"><label data-i18n="grt">Jauge Brute (GRT)</label><input type="text" id="grt"></div>
+            <div class="input-group"><label data-i18n="dwt">Port en Lourd (DWT)</label><input type="text" id="dwt"></div>
+            <div class="input-group"><label data-i18n="loa">Longueur (LOA)</label><input type="text" id="loa"></div>
+            <div class="input-group"><label data-i18n="tva">TVA</label><input type="text" id="tva"></div>
+            <div class="input-group"><label data-i18n="owner">Armateur / Manager</label><input type="text" id="owner"></div>
+        </div>
+    </div>
+
+    <!-- NEWS BAR (TICKER) -->
+    <div class="news-bar">
+        <div class="news-item">
+            <span data-i18n="destination">Destination:</span>
+            <span id="newsDest" class="news-value">---</span>
+        </div>
+        <div class="news-item">
+            <span data-i18n="speed">Vitesse (SOG):</span>
+            <span id="newsSpeed" class="news-value">---</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 data-i18n="voyage_parties">2. Voyage & Dates</h2>
+        <div class="grid">
+            <div class="input-group">
+                <label data-i18n="current_port">Port Actuel</label>
+                <select id="currentPort">
+                    <option value="">Sélectionner</option>
+                    <option value="LAAYOUNE">LAAYOUNE</option>
+                    <option value="TAN TAN">TAN TAN</option>
+                    <option value="DAKHLA">DAKHLA</option>
+                    <option value="JORF LASFAR">JORF LASFAR</option>
+                </select>
+            </div>
+            <div class="input-group"><label data-i18n="port_from">Provenance</label><input type="text" id="portFrom"></div>
+            <div class="input-group"><label data-i18n="port_to">Destination</label><input type="text" id="portTo"></div>
+            <div class="input-group"><label data-i18n="arrival_date">Date d'Arrivée (ETA)</label><input type="date" id="arrivalDate"></div>
+            <div class="input-group"><label data-i18n="berthing_date">Date d'Accostage</label><input type="date" id="berthingDate"></div>
+            <div class="input-group"><label data-i18n="sailing_date">Date de Départ (ETS)</label><input type="date" id="sailingDate"></div>
+            <div class="input-group"><label data-i18n="shipper">Chargeur</label><input type="text" id="shipper"></div>
+            <div class="input-group"><label data-i18n="receiver">Réceptionnaire</label><input type="text" id="receiver"></div>
+
+            <div id="extraDakhla">
+                <div class="grid">
+                    <div class="input-group"><label data-i18n="watchmen_day">Gardiens (Jour)</label><input type="number" id="watchDay" value="3"></div>
+                    <div class="input-group"><label data-i18n="watchmen_night">Gardiens (Nuit)</label><input type="number" id="watchNight" value="3"></div>
+                    <div class="input-group" style="grid-column: span 2; flex-direction: row; align-items: center; gap: 10px; margin-top: 15px;">
+                        <input type="checkbox" id="includeRemorquage" style="width: 18px; height: 18px;" checked>
+                        <label style="margin: 0;" data-i18n="include_towing">Inclure Remorquage (Bon Pilote)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 2fr;">
+        <div class="card">
+            <h2 data-i18n="op_selection">3. Mode d'Opération</h2>
+            <div class="op-selector">
+                <button id="btnImport" class="op-btn btn-active" data-i18n="import">Import</button>
+                <button id="btnExport" class="op-btn" data-i18n="export">Export</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2 data-i18n="cargo_decl">4. Déclaration de Cargaison</h2>
+            <div class="cargo-controls">
+                <input type="text" id="cargoDesc" style="flex:3" placeholder="Description" data-i18n-placeholder="description">
+                <input type="text" id="cargoQty" style="flex:1" placeholder="Qté" data-i18n-placeholder="quantity">
+                <input type="text" id="cargoUnit" style="flex:1" value="MT" data-i18n-placeholder="unit">
+                
+                <button id="btnAddCargo" class="btn-lang" data-i18n="add_item" style="background:var(--success); padding: 10px 20px;">AJOUTER</button>
+            </div>
+            <div id="cargoList" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <button id="btnGenerate" class="btn-main" data-i18n="btn_generate">1. Générer Dossier DOCX</button>
+        <button id="btnPdf" class="btn-main" data-i18n="btn_pdf">2. Exporter en PDF</button>
+        <button id="btnFolder" class="btn-main" data-i18n="btn_folder">Ouvrir le Dossier</button>
+    </div>
+
+    <div id="logConsole"></div>
+
+    <div class="footer">
+        Powered by <a href="mailto:eun.aasmahri@gmail.com">ASMAHRI Abderrahman</a>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div id="helpModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeHelp()">&times;</span>
+        <img src="logo.png" style="width: 150px; margin-bottom: 10px;">
+        <h3 style="color: var(--accent);" data-i18n="help_title">Vessel Dossier V0.1</h3>
+        <p data-i18n="help_description">Application professionnelle pour la gestion des escales et la génération automatisée de documents portuaires.</p>
+        <hr>
+        <p><strong data-i18n="help_developer">Développeur :</strong> ASMAHRI Abderrahman</p>
+        <p><strong data-i18n="help_contact">Contact :</strong> <a href="mailto:eun.aasmahri@cma-cgm.com">eun.aasmahri@cma-cgm.com</a></p>
+        <button class="btn-lang" style="background: var(--accent); margin-top: 15px;" onclick="closeHelp()" data-i18n="help_close">FERMER</button>
+    </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
